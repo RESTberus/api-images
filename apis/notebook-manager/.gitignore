@@ -1,0 +1,4 @@
+# Compiled classes here are a checked-in build input (COPY'd into the image
+# for JaCoCo's --classfiles), not a build artifact -- override the repo-wide
+# *.class ignore from the top-level .gitignore.
+!classes/**/*.class
