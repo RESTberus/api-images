@@ -24,6 +24,11 @@ COPY ./apis/pet-clinic/database/ /api/database/
 COPY ./infrastructure/jacoco/org.jacoco.agent-0.8.7-runtime.jar /infrastructure/jacoco/org.jacoco.agent-0.8.7-runtime.jar
 COPY ./infrastructure/jacoco/org.jacoco.cli-0.8.7-nodeps.jar /infrastructure/jacoco/org.jacoco.cli-0.8.7-nodeps.jar
 
+# The agent the JVM loads and the CLI restberus execs to read its dump must be the same
+# version. Declaring both here keeps that pairing with the image that knows its bytecode.
+ENV JACOCO_AGENT=/infrastructure/jacoco/org.jacoco.agent-0.8.7-runtime.jar \
+    JACOCO_CLI=/infrastructure/jacoco/org.jacoco.cli-0.8.7-nodeps.jar
+
 EXPOSE 8080 12345
 
-CMD ["sh", "-c", "java -javaagent:/infrastructure/jacoco/org.jacoco.agent-0.8.7-runtime.jar=includes=org.springframework.samples.petclinic.*,output=tcpserver,port=12345,address=* -XX:+UseContainerSupport -XX:MaxRAMPercentage=70.0 -Dfile.encoding=UTF-8 -Dserver.port=8080 -Dspring.profiles.active=h2,spring-data-jpa -jar /api/pet-clinic-sut.jar"]
+CMD ["sh", "-c", "java -javaagent:$JACOCO_AGENT=includes=org.springframework.samples.petclinic.*,output=tcpserver,port=12345,address=* -XX:+UseContainerSupport -XX:MaxRAMPercentage=70.0 -Dfile.encoding=UTF-8 -Dserver.port=8080 -Dspring.profiles.active=h2,spring-data-jpa -jar /api/pet-clinic-sut.jar"]

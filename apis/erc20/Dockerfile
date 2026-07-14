@@ -23,6 +23,11 @@ COPY ./apis/erc20/init-contract.py /api/init-contract.py
 COPY ./infrastructure/jacoco/org.jacoco.agent-0.8.7-runtime.jar /infrastructure/jacoco/
 COPY ./infrastructure/jacoco/org.jacoco.cli-0.8.7-nodeps.jar /infrastructure/jacoco/
 
+# The agent the JVM loads and the CLI restberus execs to read its dump must be the same
+# version. Declaring both here keeps that pairing with the image that knows its bytecode.
+ENV JACOCO_AGENT=/infrastructure/jacoco/org.jacoco.agent-0.8.7-runtime.jar \
+    JACOCO_CLI=/infrastructure/jacoco/org.jacoco.cli-0.8.7-nodeps.jar
+
 EXPOSE 8080 8545 12345
 
 # Default entrypoint (the chart overrides this via values.yaml services.erc20.command,
@@ -39,7 +44,7 @@ echo "Waiting for Ganache to start..."\n\
 sleep 20\n\
 \n\
 echo "Starting ERC20 REST API..."\n\
-java -javaagent:/infrastructure/jacoco/org.jacoco.agent-0.8.7-runtime.jar=includes=*,output=tcpserver,port=12345,address=* -XX:+UseContainerSupport -XX:MaxRAMPercentage=70.0 -Dfile.encoding=UTF-8 -Dserver.port=8080 -DnodeEndpoint=http://localhost:8545 -DfromAddress=0x90F8bf6A479f320ead074411a4B0e7944Ea8c9C1 -jar /api/app.jar &\n\
+java -javaagent:$JACOCO_AGENT=includes=*,output=tcpserver,port=12345,address=* -XX:+UseContainerSupport -XX:MaxRAMPercentage=70.0 -Dfile.encoding=UTF-8 -Dserver.port=8080 -DnodeEndpoint=http://localhost:8545 -DfromAddress=0x90F8bf6A479f320ead074411a4B0e7944Ea8c9C1 -jar /api/app.jar &\n\
 API_PID=$!\n\
 \n\
 (sleep 15 && python3 /api/init-contract.py || echo "Warning: test contract deployment failed") &\n\

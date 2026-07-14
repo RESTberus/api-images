@@ -26,6 +26,6 @@ done
 
 echo "Starting Kafka REST Proxy with JaCoCo..."
 
-export KAFKAREST_OPTS="-javaagent:/infrastructure/jacoco/org.jacoco.agent-0.8.7-runtime.jar=includes=io.confluent.*,output=tcpserver,port=12345,address=* -Dfile.encoding=UTF-8"
+export KAFKAREST_OPTS="-javaagent:$JACOCO_AGENT=includes=io.confluent.*,output=tcpserver,port=12345,address=* -Dfile.encoding=UTF-8"
 
 exec kafka-rest-start /etc/kafka-rest/kafka-rest.properties

@@ -24,21 +24,21 @@ COPY ./apis/flight-search/flightsearchapi.jar /api/flightsearchapi.jar
 COPY ./apis/flight-search/classes/ /api/classes/
 COPY ./apis/flight-search/database/ /api/database/
 
-# JaCoCo: bake both 0.8.7 and 0.8.12. This API is Java 21, whose bytecode only
-# 0.8.12 can instrument/analyze, but restberus's coverage collector hardcodes
-# the 0.8.7 CLI path (/infrastructure/jacoco/org.jacoco.cli-0.8.7-nodeps.jar)
-# -- see restberus/server/telemetry/code_coverage/jacoco.py. That CLI cannot
-# read a report produced by the 0.8.12 agent for Java 21 bytecode. This is a
-# known mismatch in the coverage contract, kept visible rather than patched
-# around here.
+# This API is Java 21 bytecode, which only JaCoCo 0.8.11+ can instrument and analyze.
+# 0.8.7 is baked as well so the version stays switchable from the chart without a rebuild.
 COPY ./infrastructure/jacoco/org.jacoco.agent-0.8.7-runtime.jar /infrastructure/jacoco/
 COPY ./infrastructure/jacoco/org.jacoco.cli-0.8.7-nodeps.jar /infrastructure/jacoco/
 COPY ./infrastructure/jacoco/org.jacoco.agent-0.8.12-runtime.jar /infrastructure/jacoco/
 COPY ./infrastructure/jacoco/org.jacoco.cli-0.8.12-nodeps.jar /infrastructure/jacoco/
 
+# The agent the JVM loads and the CLI restberus execs to read its dump must be the same
+# version. Declaring both here keeps that pairing with the image that knows its bytecode.
+ENV JACOCO_AGENT=/infrastructure/jacoco/org.jacoco.agent-0.8.12-runtime.jar \
+    JACOCO_CLI=/infrastructure/jacoco/org.jacoco.cli-0.8.12-nodeps.jar
+
 EXPOSE 8080 12345 27017
 
 # The chart overrides this via values.yaml services.flight-search.command
-# (start mongod, then the JaCoCo-0.8.12-instrumented JVM). Kept as a sane
-# standalone default so the image is runnable on its own.
-CMD ["sh", "-c", "mkdir -p /data/db && mongod --fork --logpath /var/log/mongodb.log --dbpath /data/db && mongosh flightdatabase /api/database/init-mongo.js && java -javaagent:/infrastructure/jacoco/org.jacoco.agent-0.8.12-runtime.jar=includes=*,output=tcpserver,port=12345,address=* -Dfile.encoding=UTF-8 -Dspring.data.mongodb.host=localhost -Dspring.data.mongodb.port=27017 -Dspring.data.mongodb.database=flightdatabase -jar /api/flightsearchapi.jar"]
+# (start mongod, then the instrumented JVM). Kept as a sane standalone default
+# so the image is runnable on its own.
+CMD ["sh", "-c", "mkdir -p /data/db && mongod --fork --logpath /var/log/mongodb.log --dbpath /data/db && mongosh flightdatabase /api/database/init-mongo.js && java -javaagent:$JACOCO_AGENT=includes=*,output=tcpserver,port=12345,address=* -Dfile.encoding=UTF-8 -Dspring.data.mongodb.host=localhost -Dspring.data.mongodb.port=27017 -Dspring.data.mongodb.database=flightdatabase -jar /api/flightsearchapi.jar"]

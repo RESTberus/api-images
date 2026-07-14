@@ -36,6 +36,12 @@ COPY infrastructure/jacoco/org.jacoco.cli-0.8.7-nodeps.jar /infrastructure/jacoc
 COPY infrastructure/jacoco/org.jacoco.agent-0.8.12-runtime.jar /infrastructure/jacoco/org.jacoco.agent-0.8.12-runtime.jar
 COPY infrastructure/jacoco/org.jacoco.cli-0.8.12-nodeps.jar /infrastructure/jacoco/org.jacoco.cli-0.8.12-nodeps.jar
 
+# The agent the JVM loads (via KAFKAREST_OPTS in start-kafka-stack.sh) and the CLI
+# restberus execs to read its dump must be the same version. The Confluent classes this
+# instruments are Java 8 bytecode, so 0.8.7.
+ENV JACOCO_AGENT=/infrastructure/jacoco/org.jacoco.agent-0.8.7-runtime.jar \
+    JACOCO_CLI=/infrastructure/jacoco/org.jacoco.cli-0.8.7-nodeps.jar
+
 COPY --from=kafka-base /usr/bin/kafka-* /usr/bin/
 COPY --from=kafka-base /etc/kafka /etc/kafka
 COPY --from=kafka-base /usr/share/java/kafka /usr/share/java/kafka
