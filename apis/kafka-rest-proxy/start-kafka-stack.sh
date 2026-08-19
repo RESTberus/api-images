@@ -3,8 +3,10 @@ set -e
 
 echo "=== Starting Kafka Embedded Stack for kafka-rest-proxy ==="
 
-kafka-storage format -t $KAFKA_CLUSTER_ID -c /etc/kafka/kraft/server.properties || true
-kafka-server-start /etc/kafka/kraft/server.properties > /tmp/kafka.log 2>&1 &
+KAFKA_CONFIG=/api/server.properties
+
+kafka-storage format -t "$KAFKA_CLUSTER_ID" -c "$KAFKA_CONFIG" || true
+kafka-server-start "$KAFKA_CONFIG" > /tmp/kafka.log 2>&1 &
 
 for i in {1..60}; do
     if kafka-broker-api-versions --bootstrap-server localhost:9092 > /dev/null 2>&1; then
