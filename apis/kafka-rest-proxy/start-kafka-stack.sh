@@ -9,7 +9,7 @@ kafka-storage format -t "$KAFKA_CLUSTER_ID" -c "$KAFKA_CONFIG" || true
 kafka-server-start "$KAFKA_CONFIG" > /tmp/kafka.log 2>&1 &
 
 for i in {1..60}; do
-    if kafka-broker-api-versions --bootstrap-server localhost:9092 > /dev/null 2>&1; then
+    if kafka-broker-api-versions --bootstrap-server localhost:19092 > /dev/null 2>&1; then
         echo "Kafka ready"
         break
     fi
