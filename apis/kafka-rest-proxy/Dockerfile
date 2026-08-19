@@ -27,7 +27,7 @@ ENV KAFKA_REST_SCHEMA_REGISTRY_URL=http://localhost:8081
 RUN mkdir -p /api /infrastructure /var/lib/kafka/data
 
 RUN apt-get update && \
-    apt-get -y install openjdk-17-jdk curl wget unzip procps && \
+    apt-get -y --no-install-recommends install openjdk-17-jre-headless curl wget unzip procps && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
